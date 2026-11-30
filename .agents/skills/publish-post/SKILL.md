@@ -1,3 +1,10 @@
+---
+name: publish-post
+description: "Publish a blog post from The Gigi Zone to Medium as a draft after verifying GitHub Pages image deployment and heading formatting."
+---
+
+# Publish Post
+
 Publish a blog post from The Gigi Zone to Medium as a draft.
 
 ## Steps
@@ -12,9 +19,9 @@ Publish a blog post from The Gigi Zone to Medium as a draft.
 
 4. **Pre-flight: sweep `--` in H2/H3 headings.** Medium converts `--` to em-dash in headings (the `## kubectl get --raw` → `kubectl get—raw` bug). Grep for `^##.*--` in the post; if any hits, wrap the affected token in backticks before publishing. Spaced ` - ` is safe because `gzctl` already handles it.
 
-5. Run the publish command:
+5. Run the publish command from the repository root:
    ```bash
-   cd /Users/gigi/git/gigi-zone && uv run tools/gzctl/gzctl.py publish-py <post_path>
+   uv run tools/gzctl/gzctl.py publish-py <post_path>
    ```
    If `gzctl`'s link checker fails on Amazon book links (Amazon returns 405 to HEAD), re-run with `--skip-links`.
 
@@ -30,5 +37,6 @@ Publish a blog post from The Gigi Zone to Medium as a draft.
 ## Notes
 
 - This publishes as a **draft** on Medium, not a public post. The user still needs to review and publish manually on Medium.
+- Articles on Medium are published free (unmetered), so `gzctl` doesn't prepend a "Read for free on The Gigi Zone" link.
 - There is also a `publish` command (uses Claude Agent SDK for conversion) but `publish-py` is faster and doesn't spawn a subprocess.
-- See the "Medium Publishing Gotchas" section in the project `CLAUDE.md` for the full background on the image-deploy race and the `--`/em-dash issue.
+- See the "Medium Publishing Gotchas" section in the project's `AGENTS.md` for the full background on the image-deploy race and the `--`/em-dash issue.

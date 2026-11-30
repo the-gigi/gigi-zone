@@ -1,0 +1,6 @@
+interface:
+  display_name: "Publish Post"
+  short_description: "Publish a Gigi Zone post to Medium as a draft"
+  default_prompt: "Use $publish-post to publish the post to Medium as a draft."
+policy:
+  allow_implicit_invocation: false

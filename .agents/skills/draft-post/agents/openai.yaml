@@ -1,0 +1,6 @@
+interface:
+  display_name: "Draft Post"
+  short_description: "Draft a Gigi Zone blog post and generate its images"
+  default_prompt: "Use $draft-post to draft a new blog post from the spec."
+policy:
+  allow_implicit_invocation: false

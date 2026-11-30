@@ -36,6 +36,9 @@ Pure Python alternative that skips the Agent SDK entirely. Same conversion, dire
 
 ```bash
 uv run tools/gzctl/gzctl.py publish-py 2026/03/cc-deep-dive-10-sdk-strikes-back
+
+# Run checks and print converted Medium markdown without hitting the Medium API
+uv run tools/gzctl/gzctl.py publish-py --dry-run 2026/03/cc-deep-dive-10-sdk-strikes-back
 ```
 
 The argument is the post path relative to `content/posts/`.

@@ -47,7 +47,7 @@ def _convert_post(post_path: str) -> dict:
         raise click.ClickException(f"Post not found: {index_file}")
 
     content = index_file.read_text()
-    free_link_url = f"{GIGI_ZONE_BASE_URL}/{post_path}/"
+    post_url = f"{GIGI_ZONE_BASE_URL}/{post_path}/"
 
     # Extract front matter
     match = re.match(r"\+\+\+\n(.*?)\n\+\+\+\n", content, re.DOTALL)
@@ -71,10 +71,6 @@ def _convert_post(post_path: str) -> dict:
     if cats_match:
         tags = [c.strip().strip("'\"") for c in cats_match.group(1).split(",")][:5]
 
-    # Add free link as first line
-    free_link = f'🔓 **Not a Medium member? [Read this article for free on The Gigi Zone]({free_link_url})** 🔓'
-    body = free_link + "\n" + body
-
     # Remove <!--more-->
     body = body.replace("<!--more-->\n", "")
     body = body.replace("<!--more-->", "")
@@ -82,7 +78,7 @@ def _convert_post(post_path: str) -> dict:
     # Convert relative image links to absolute URLs
     body = re.sub(
         r"!\[([^\]]*)\]\(images/",
-        rf"![\1]({free_link_url}images/",
+        rf"![\1]({post_url}images/",
         body,
     )
 
@@ -168,7 +164,7 @@ Create the post directory at content/posts/{year}/{month}/<slug>/ with an
 images/ subdirectory, and write the full post content in index.md with proper
 TOML front matter.
 
-Follow the writing style guide and content structure from the project's CLAUDE.md.
+Follow the writing style guide and content structure from the project's AGENTS.md.
 
 After writing the post, generate all images referenced in the markdown.
 Use this script to generate each image:
@@ -443,9 +439,10 @@ def publish(post_path: str):
 
 @cli.command("publish-py")
 @click.argument("post_path")
+@click.option("--dry-run", "-n", is_flag=True, help="Run checks and print converted markdown without publishing to Medium")
 @click.option("--skip-checks", is_flag=True, help="Skip pre-publish checks")
 @click.option("--skip-links", is_flag=True, help="Skip link checking (still runs other checks)")
-def publish_py(post_path: str, skip_checks: bool, skip_links: bool):
+def publish_py(post_path: str, dry_run: bool, skip_checks: bool, skip_links: bool):
     """Publish a Hugo blog post to Medium using pure Python (no agent).
 
     Faster alternative that skips the Agent SDK entirely.
@@ -455,8 +452,9 @@ def publish_py(post_path: str, skip_checks: bool, skip_links: bool):
     relative to the gigi-zone content directory.
     For example: 2026/03/cc-deep-dive-10-sdk-strikes-back
     """
-    click.echo(f"Publishing to Medium: {post_path}")
-    click.echo()
+    action = "Dry-run converting" if dry_run else "Publishing to Medium"
+    click.echo(f"{action}: {post_path}", err=dry_run)
+    click.echo(err=dry_run)
 
     if not skip_checks:
         click.echo("Running pre-publish checks...", err=True)
@@ -471,7 +469,7 @@ def publish_py(post_path: str, skip_checks: bool, skip_links: bool):
             click.echo(f"  {len(errors)} warning(s), proceeding...", err=True)
         else:
             click.echo("  All checks passed!", err=True)
-        click.echo()
+        click.echo(err=True)
 
     click.echo("Converting...", err=True)
     try:
@@ -483,6 +481,11 @@ def publish_py(post_path: str, skip_checks: bool, skip_links: bool):
     click.echo(f"  Title: {converted['title']}", err=True)
     click.echo(f"  Tags: {converted['tags']}", err=True)
     click.echo(f"  Content length: {len(converted['content'])} chars", err=True)
+
+    if dry_run:
+        click.echo("\nDry run complete (skipped Medium API call).", err=True)
+        click.echo(converted["content"])
+        return
 
     click.echo("Publishing...", err=True)
     try:
@@ -498,7 +501,7 @@ def publish_py(post_path: str, skip_checks: bool, skip_links: bool):
 
 async def _agent_convert(post_path: str, index_file: Path) -> dict:
     """Use the Agent SDK to convert a Hugo post to Medium-ready markdown."""
-    free_link_url = f"{GIGI_ZONE_BASE_URL}/{post_path}/"
+    post_url = f"{GIGI_ZONE_BASE_URL}/{post_path}/"
     tmp_dir = GZCTL_DIR / ".tmp"
     tmp_dir.mkdir(exist_ok=True)
     output_file = tmp_dir / "converted.md"
@@ -530,13 +533,11 @@ Read the post at: {index_file}
 
 Conversion rules:
 1. Strip the TOML front matter (+++ blocks) entirely
-2. Add this free link as the VERY FIRST LINE, before anything else:
-   🔓 **Not a Medium member? [Read this article for free on The Gigi Zone]({free_link_url})** 🔓
-3. Remove the <!--more--> line
-4. Convert relative image links like ![](images/foo.png) to absolute URLs:
-   ![]({free_link_url}images/foo.png)
-5. Remove any HTML tags like <img> lines
-6. Collapse more than 2 consecutive blank lines into 2 (except inside code blocks)
+2. Remove the <!--more--> line
+3. Convert relative image links like ![](images/foo.png) to absolute URLs:
+   ![]({post_url}images/foo.png)
+4. Remove any HTML tags like <img> lines
+5. Collapse more than 2 consecutive blank lines into 2 (except inside code blocks)
 
 Write the converted markdown to: {output_file}
 """
