@@ -1,6 +1,48 @@
 # Blog post topics
 
 
+## This time it's different
+
+Historically, when new technology rolled in it displaced some existing jobs, but humans as a species always found new jobs to do. The big debate is if this time it's different. Spoiler alert - it is.
+
+AI is or very soon will be better than humans at everything. If you doubt that then we have a whole other discussion on our hands.
+
+It all boils down to Jevon's paradox. The more efficient a technology becomes the more it is used. If AI augments humans capabilities, so each human is orders of magnitude more productive then it actually means that companies have incentive to hire even more humans that can take advantage of AI and be super productive. It also makes sense that each such human wizard wielding AI agents and generating unforetold treasures will be highly compensated.
+
+Here is my hot take - No!
+
+Whatever human insight, orchestration, judgment, taste, creativity, and empathy that is required to do a job today will be done better by AI in the near future. 
+
+The HITL (human in the loop) is already a major friction point in many jobs. The more efficient AI becomes the less humans are needed to do the same job. 
+
+The hand waving argument is that humans will be pushed higher and higher in the abstraction stack and will be able to multi task and work on multiple projects using teams of agents.
+
+This is all true. Augmented humans can do all that
+
+OK, I can hear you quoting the dude from the mythological [Big Lebowski](https://www.youtube.com/watch?v=4LGX8TbvGew): "Yeah, well, you know, that's just, like, uh, your opinion, man."
+
+Very true. It is just my opinion. However, I base it on very concrete progress in my field of software engineering, and I'm pretty sure that the same forces apply to any field.
+
+So, let's break it down. What does a software engineer's job entail, how much of it can be done by AI, what does it take for AI to do the things I do today? When that happens, what higher-level role can I switch to?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## You are worthless
 
 You are worthless. You and me both. You me and everyone else are worthless. AI is better than all of us at everything! OK, maybe not today. but in a year or two
@@ -65,6 +107,64 @@ problems without supervision.
 So, are we just waiting for better models? Nope. We can teach the young intern, by providing the agents proper access to
 architecture docs, establishing workflows and guardrails and enabling the agents to learn from the accumulated body of
 knowledge.
+
+## Rust is a Mad Genius - Intro
+
+Rust is the best language ever. These are fighting words. I know. Alright, let's narrow the scope a bit and say that Rust is the best language for building robust systems software for experienced software engineers. Rust is a mad genius. It is a language that is designed to be safe, fast, and concurrent. It is also language that is designed to be ergonomic.
+
+This is the genius part. The mad part or I should rather say the maddening part is that it has some properties that can drive you crazy such pedantic compiler errors, the the ownership model, long compile times and huge binaries.
+
+On top of that it's stellar design make for a very steep learning curve.
+
+In this series of posts I will explore the design of Rust by comparing it to other languages and why it's a great languages for use with AI agents.
+
+Just to give you a taste of what's to come, let's see how many high-level concepts and design patterns are involved in handling errors with Rust. We'll do the deep dive in the next post, but here are three valid ways to fetch a web page with proper error handling:
+
+```rust
+use reqwest::blocking::get;
+fn fetch_page(url: &str) -> Result<String, reqwest::Error> {
+    let response = match get(url) {
+        Ok(resp) => resp,
+        Err(e) => return Err(e),
+    };
+    let body = match response.text() {
+        Ok(text) => text,
+        Err(e) => return Err(e),
+    };
+    Ok(body)
+}
+```
+
+```rust
+use reqwest::blocking::get;
+
+fn fetch_page(url: &str) -> Result<String, reqwest::Error> {
+    let response = get(url).ok_or_else(|| reqwest::Error::new(reqwest::StatusCode::INTERNAL_SERVER_ERROR, "Failed to fetch page"))?;
+    let body = response.text().ok_or_else(|| reqwest::Error::new(reqwest::StatusCode::INTERNAL_SERVER_ERROR, "Failed to read response body"))?;
+    Ok(body)
+}
+```
+
+```rust
+use reqwest::blocking::get;
+
+fn fetch_page(url: &str) -> Result<String, reqwest::Error> {
+    let response = get(url)?;
+    let body = response.text()?;
+    Ok(body)
+}
+```
+
+
+
+## Rust is a Mad Genius - Error Handling 
+
+Explain Rust's error handling philosophy and how it differs from other languages. Discuss the use of `Result` and `Option` types, pattern matching, and the importance of explicit error handling in building robust applications.
+
+Especially compare to Go's error handling philosophy and how it differs from Rust's. Discuss the use of `error` type, multiple return values, and the importance of explicit error handling in building robust applications.
+
+Cover my rejected proposal for Go 2 error handling:
+https://gist.github.com/the-gigi/3c1acfc521d7991309eec140f40ccc2b
 
 
 ## Explore pi.dev
@@ -264,8 +364,12 @@ Fuzz-emoji in Kubernetes
 
 ## Free as in Tier
 
+Already implemented on Cloudflare stack: 
+- https://github.com/the-gigi/free-as-in-tier
+
+Explore other cloud providers and their free tiers.
 - https://cloud.google.com/free/docs/free-cloud-features#free-tier
--
+- 
 
 ## Bazel Cache Cleanup for Git Worktrees
 

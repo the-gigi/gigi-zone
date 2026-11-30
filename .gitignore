@@ -9,3 +9,6 @@ tools/gzctl/.env
 .claude/settings.local.json
 CLAUDE.local.md
 AGENTS.override.md
+
+# Agent memory notes (local working state)
+memory/
