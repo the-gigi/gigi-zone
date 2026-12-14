@@ -896,19 +896,19 @@ deleted sbx_01a24d76-36a8-7301-aaa2-e025c05ff9eb
 
 ## ⏭️ What's Next ⏭️
 
-- **Safe SPACE #4 — Templates, Runtimes and OCI Images**: unpacking how a single template release cold-boots across multiple compatible runtime versions while binding guest kernels (`[guest_kernel]`), Firecracker snapshot formats, and `spaced` compatibility families in `manifest.json`, starting foreground guest apps at boot with `set_runtime`, and building templates directly from OCI container images (`from = "oci-image"`).
-- **Worker Node & Running Sandbox Internals (#5–#6)**: `docker exec`-ing onto a KinD `sandbox` worker node to inspect its nine node daemons, btrfs copy-on-write subvolumes, custom containerd shim, Firecracker chroot jail, `spaced` over vsock, and `space-netgtw-svc`.
-- **Control Plane, State, Placement & Warm Pools (#7–#10)**: how PostgreSQL desired state, leader-elected controllers, placement (including those `template-build` cache labels!), and pre-booted warm pools coordinate across the cluster.
-- **Create & Wake/Restore Play-by-Plays (#11–#12)**: tracing `POST /v1/sandboxes` and same-node vs. cross-node `:wake` / `:restore` hop by hop across every service and snapshot file.
-- **Stateful Node Drain & Blue-Green Node Group Rollouts (#13–#14)**: evacuating live microVMs and rolling worker capacity across node groups without dropping agent sessions.
+- **#4:** Build a template from an OCI image and see how runtimes fit in.
+- **#5–#6:** Explore a worker node and peek inside a running sandbox.
+- **#7–#10:** See how SPACE picks a worker and keeps sandboxes ready.
+- **#11–#12:** Follow a sandbox from creation through suspend and restore.
+- **#13–#14:** Drain and replace workers without losing agent sessions.
 
 ## 🏠 Take Home Points 🏠
 
-- A template release supplies the guest's root filesystem and boot metadata. In our lab, the builder publishes `rootfs.ext4.zst`, `metadata.json`, and `manifest.json` to S3. The host supplies the kernel separately.
-- Dedicated `builder` nodes (`space-builder-build-manager`) execute JSON build recipes over SSH inside disposable Firecracker microVMs with outbound internet access, synchronously flush (`sync; sync`), compact (`e2fsck` + `resize2fs -M` + 512 MiB headroom), `zstd`-compress, and publish releases to S3 — while runtime sandboxes booted from the result still start with `default_action: "deny"`.
-- `space-admin-cli` handles operator login (`login --print-token`), node and warm-pool management, and system-template builds (`template build seed|code-runtime`), while `/v1/templates` serves the read-only tenant catalog and `/admin/api/v1/templates...` plus `/admin/api/v1/template-releases...` expose custom recipe builds and tag management over plain JSON REST.
-- In our lab, only the worker that ran `py1` cached `py-tools`. Node labels tell the scheduler which workers already have a release.
-- Moving `latest` changes which release new sandboxes get. Existing sandboxes keep their original digest, even across a stop and start.
+- Install your tools once in a template instead of at every sandbox startup.
+- Registering a template gives it a name. Building it gives you a release.
+- The builder can download packages while the sandbox blocks outbound traffic.
+- Workers cache releases so they don't have to download them for every sandbox.
+- Roll back by moving `latest`. Existing sandboxes keep their original release.
 
 If you enjoyed this post, check out my book where I build an agentic AI framework from scratch with Python (unrelated to SPACE or Perplexity):
 
