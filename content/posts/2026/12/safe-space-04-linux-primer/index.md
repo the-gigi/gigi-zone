@@ -481,7 +481,7 @@ As you can see someone is listening. That's the management API port from our lab
 
 The important part is the local address. The service is listening on `127.0.0.1`, not on `eth0`'s address.
 
-`127.0.0.1` is the loopback address. It means "right here", and every machine (in fact, every network namespace) has its own "right here". A connection to it never crosses the network. But, in the previous installments we ran `curl http://127.0.0.1:8080` on the Mac and the management API on the Linux host answered. How is that possible?
+`127.0.0.1` is the loopback address. It means "right here", and every machine (in fact, every network namespace) has its own "right here". A connection to it never crosses the network. But, in the previous installments we used `curl` on the Mac to call port 8080 on `127.0.0.1` and the management API on the Linux host answered. How is that possible?
 
 That's the SSH tunnel at work. It joins two separate loopback addresses that happen to look the same. Under the covers, `scripts/tunnel.sh` runs a command like this one for port 8080 and a few others:
 
