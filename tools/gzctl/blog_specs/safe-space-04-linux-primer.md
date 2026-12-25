@@ -26,10 +26,12 @@ Keep this distinction to the introduction. Don't announce future releases, imply
 
 ## Revised series handoff
 
-- #5: Templates, Runtimes and OCI Images. Return to the execution contract teased in #3 and build from an OCI image.
-- #6–7: Worker node internals, then a running sandbox. Apply the shared-versus-private distinction to real observations.
-- #8–11: Control plane, state, placement and warm pools. Refer back only for Linux resource and lifecycle concepts.
-- #12–13: Creation, then wake and restore. Revisit the boot and snapshot paths.
-- #14–15: Draining and worker replacement. Revisit durability and destination compatibility.
+The primer was split in 2 before publishing on Medium. #4 (`safe-space-04-linux-primer`) covers the core Linux concepts. #5 (`safe-space-05-from-containers-to-microvms`) covers the KinD worker, systemd, KVM and Firecracker, guest boot, disks and snapshots. The numbers in the outline above predate the split.
+
+- #6: Templates, Runtimes and OCI Images. Return to the execution contract teased in #3 and build from an OCI image.
+- #7–8: Worker node internals, then a running sandbox. Apply the shared-versus-private distinction to real observations.
+- #9–12: Control plane, state, placement and warm pools. Refer back only for Linux resource and lifecycle concepts.
+- #13–14: Creation, then wake and restore. Revisit the boot and snapshot paths.
+- #15–16: Draining and worker replacement. Revisit durability and destination compatibility.
 
 This is a proposed renumbering of the [published roadmap in #3](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-03-building-custom-templates/), not a change to existing articles. Use only published posts and the public SPACE repository. Recheck version-sensitive details before drafting.
