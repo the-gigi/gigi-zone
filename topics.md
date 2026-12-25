@@ -579,3 +579,24 @@ Sources:
 - https://cloud.google.com/sdk/gcloud/reference/beta/emulators
 - https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite
 
+## How Linux Works Inside a MicroVM
+
+Subtitle: From a kernel image and a filesystem to a running sandbox
+
+Standalone, unnumbered companion to Safe SPACE: Agents in a Box. Publish 2–3 days before Safe SPACE #3 - Building Custom Templates. Tease #3 at the end, then add a reciprocal link once it's live. In #3, link here just before the tour of `seed`'s root filesystem.
+
+Hook: I give you 2 files, `vmlinux` and `rootfs.ext4`, and a machine with Firecracker. Can you boot Linux? Where's Ubuntu? If there's no kernel in `/boot`, how did Linux get into memory? And how can I run a command in the guest without giving it a network interface?
+
+Write for engineers who use Docker and Kubernetes daily but have never booted a kernel themselves. Follow one machine from those 2 files to its first command. Introduce terms as we need them, not as a glossary. No prior reading or SPACE installation required.
+
+Target 2,500–2,800 words, **3,000 max**. Budget: 2,700 words.
+
+1. **The 2-file puzzle (150).** Open with the questions above.
+2. **What's in a Linux OS? (350)** Separate the kernel, userspace, and distribution. Where do Ubuntu and your applications fit?
+3. **How does Linux boot? (500)** Trace a conventional boot through firmware, GRUB, the kernel, optional initramfs, and mounting `/`. Explain ELF, `vmlinux` vs. `vmlinuz`, what lives in `/boot`, and how one file can hold an ext4 filesystem.
+4. **Who starts everything else? (400)** PID 1, systemd services and targets, masking, socket activation, and why a sandbox uses `space.target`. Explain UID 2000 and the builder's SSH public key.
+5. **From hardware to a Firecracker microVM (500).** Distinguish host and guest OSes and kernels. Show where KVM and Firecracker fit. Replay boot with direct kernel loading and the guest disk at `/dev/vda`. Solve the missing-kernel puzzle.
+6. **How does the host talk to the guest? (450)** Introduce virtio devices for disk, networking, and vsock. Follow one command to the guest agent and back. Contrast that path with SSH during a template build.
+7. **Why isn't this just a container? (350)** Compare shared vs. separate kernels. Return to the 3 observations from #3 about `/boot`, the guest agent, and the boot profile. Can the reader now explain each one?
+
+Use 5 diagrams: Linux layers, conventional boot, host/guest boundaries, direct boot vs. GRUB, and the command round trip. Keep commands short (`file`, `readelf`, `systemctl`). Save cgroups, namespaces, storage internals, networking, and snapshots for later.

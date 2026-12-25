@@ -73,6 +73,7 @@ The **Safe SPACE: Agents in a Box** series explores the open-source [SPACE](http
   5. `## 🏠 Take Home Points 🏠` — 4-6 concise bullets distilling the post
   6. Default AI book plug (`Design Multi-Agent AI Systems Using MCP and A2A`)
   7. Closing greeting in a foreign language wrapped in flag emoji
+- **Architectural & operational level — no source-code file paths:** Explain SPACE through services/daemons, CLI commands, API endpoints, configuration/manifest fields, on-disk artifacts, and user-facing documentation — never cite internal repository source-code files (such as `crates/.../*.rs`, `infra/.../*.sh`, or internal Rust type/function names) in posts or blog specs. Looking at individual source files is too granular for the series.
 - **Public-source boundary (mandatory):** Every architectural detail, command, path, and output must come strictly from the public Apache-2.0 [perplexityai/SPACE](https://github.com/perplexityai/SPACE) repo, [public SPACE docs](https://space.docs.perplexity.ai/guide/index.html), and [the-gigi/space-on-kind](https://github.com/the-gigi/space-on-kind) — never from non-public deployments, internal tooling, or unmerged changes. Use generic host/path placeholders (`<space-host>`, `/Users/you/...`) in commands and pasted output.
 
 ### Book Plug
