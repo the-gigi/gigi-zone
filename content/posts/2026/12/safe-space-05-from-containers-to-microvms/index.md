@@ -4,7 +4,7 @@ date = 2026-12-25T15:45:00-08:00
 categories = ["Linux", "Firecracker", "AIAgent", "Kubernetes", "Security", "OpenSource"]
 +++
 
-In Part #4 we poked around a Linux machine 🐧 and learned about processes, file descriptors, filesystems, namespaces and cgroups. Now it's time to put them to work. SPACE (Sandboxed Platform for Agentic Code Execution) runs code written by AI agents inside Firecracker microVMs. How do you get from an ordinary Linux shell to one of those? One layer at a time 🪆. Today we'll step into a container 📦, meet the virtual machine that keeps the agent's code contained and see what happens to a running program when its sandbox goes to sleep 💤.
+In Part #4 we poked around a Linux machine 🐧 and learned about processes, file descriptors, filesystems, namespaces and cgroups. Now it's time to put them to work. SPACE (Sandboxed Platform for Agentic Code Execution) runs code written by AI agents inside a Firecracker microVM. How do you get from an ordinary Linux shell to one of those? One layer at a time 🪆. Today we'll step into a container 📦, meet the virtual machine that keeps the agent's code contained and see what happens to a running program when its sandbox goes to sleep 💤.
 
 **"Any problem in computer science can be solved with another level of indirection."** ~ David Wheeler
 
@@ -34,13 +34,15 @@ This is the second half of the Linux primer. If terms like namespace, cgroup, bl
 
 ## 🐳 Kubernetes Inside Docker 🐳
 
+David Wheeler's quote at the top has a famous punchline that people like to add: "...except for the problem of too many levels of indirection." Consider yourself warned. The level of inception in this part is going to be massive. If you've seen the movie [Inception](https://en.wikipedia.org/wiki/Inception), where the crew enters a dream within a dream within a dream, you know the drill. We're about to do the same thing with Linux. If you get lost, there's a map in the turducken section.
+
 I'm using the [SPACE-on-KinD lab from Part #1](https://medium.com/@the.gigi/safe-space-1-agents-in-a-box-1ab28d1a68cc) with a running `seed` sandbox like the one we created in [Part #2](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa2127583c2). If you don't have the lab running, you can follow along with my output.
 
-Before we go in, let's be clear about what belongs to SPACE and what belongs to our lab. KinD stands for Kubernetes in Docker, and it means exactly that. A Kubernetes cluster is made of nodes, and a node is normally a machine. KinD fakes the machines. Each node in the cluster is actually a Docker container running on the Linux host. As far as Kubernetes is concerned, it's a node like any other. It runs pods, and the pods run their own containers from their own images. Yes, those are containers inside a container.
+Before we go in, let's be clear about what belongs to SPACE and what belongs to our lab. KinD stands for Kubernetes in Docker, and it means exactly that. A Kubernetes cluster is made of nodes, and a node is normally a machine. KinD fakes the machines. Each node in the cluster is actually a Docker container running on the Linux host. As far as Kubernetes is concerned, it's a node like any other. It runs pods, and the pods run their own containers from their own images. Yes, those are containers inside a container. We've barely started and we're already two dreams deep.
 
 ![](images/kind-cluster.png)
 
-This is a great way to run a whole cluster on one machine, but it's strictly a development setup. **SPACE doesn't need KinD or Docker.** In production, a worker node is the Linux host itself. There's no Docker container in the middle. Whenever you see `docker exec` in this post, we're just getting into our make-believe machine. On a production worker you'd run the same command directly on the node.
+This is a great way to run a whole cluster on one machine, but it's strictly a development setup. **SPACE doesn't need KinD or Docker.** In production, a worker node is a whole Linux machine. There's no Docker container in the middle. Whenever you see `docker exec` in this post, we're just getting into our make-believe machine. On a production worker you'd run the same command directly on the node.
 
 ## 📦 Linux Namespaces on a KinD Worker 📦
 
@@ -170,11 +172,11 @@ Let's put it all together. What we have in our lab is an **OS turducken**, 3 lay
 
 So, the lab has 3 user spaces, but only 2 kernels. The boundary between the host and the worker is made of namespaces and cgroups, enforced by the kernel they share. The boundary between the worker and the guest is a virtual machine.
 
-In production, the middle bird is gone. The Linux host and the Kubernetes node are the same machine, and Firecracker runs right there. That's 2 user spaces and 2 kernels. You don't lose any protection, because the KinD container was never there for security. The virtual machine is what keeps the code in the sandbox away from the host's kernel, and it's there in both cases.
+In production, the middle bird is gone and there's one less dream to wake up from. The Linux host and the Kubernetes node are the same machine, and Firecracker runs right there. That's 2 user spaces and 2 kernels. You don't lose any protection, because the KinD container was never there for security. The virtual machine is what keeps the code in the sandbox away from the host's kernel, and it's there in both cases.
 
 ## 🥾 Guest Kernel and Boot Target 🥾
 
-Let's go one level deeper. It's time to switch back to your Mac, where you have the tunnel up. From the `space-on-kind` directory, run the following commands in the guest. You should substitute the name of your sandbox for `hello`. If you skipped the earlier parts, `scripts/sbx` is the lab's small CLI for the SPACE API, and its `sh` command runs a shell script inside a sandbox (on the guest OS).
+Let's go one level deeper, into the innermost dream. It's time to switch back to your Mac, where you have the tunnel up. From the `space-on-kind` directory, run the following commands in the guest. You should substitute the name of your sandbox for `hello`. If you skipped the earlier parts, `scripts/sbx` is the lab's small CLI for the SPACE API, and its `sh` command runs a shell script inside a sandbox (on the guest OS).
 
 Which kernel is the guest running?
 
@@ -297,7 +299,7 @@ This gives SPACE 3 different ways to put a sandbox on hold:
 - **Suspend** takes a VM snapshot, saves it and removes the VM from the worker. It doesn't use the worker's memory or CPU anymore, and your processes still pick up where they left off when you wake it up.
 - **Stop** shuts the VM down and keeps only the disk. When you start it again, it goes through a **cold boot**. Your files are there, but your processes are gone, just like the regular machine with the power cord.
 
-Can we prove it? The guest kernel generates a random boot ID every time it boots and keeps it in memory. Let's go back to the Mac and ask for it.
+Can we prove it? The guest kernel generates a random boot ID every time it boots and keeps it in memory. In Inception, Cobb spins a top to find out if he's still dreaming. The boot ID is our spinning top. It tells you if you're still in the same dream. Let's go back to the Mac and ask for it.
 
 ```console
 $ scripts/sbx sh hello 'cat /proc/sys/kernel/random/boot_id'
@@ -310,7 +312,7 @@ In [Part #2](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa212
 
 When we get to replacing workers, the question won't be whether your file survived. It'll be whether another worker can get the right disk, memory and machine state and run them on a compatible CPU. You'd like your calculation to continue where it left off.
 
-Alright. You made it!
+Alright. You made it! You can wake up now.
 
 ## ⏭️ What's Next ⏭️
 
