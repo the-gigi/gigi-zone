@@ -17,7 +17,7 @@ This is Part #5 of **Safe SPACE: Agents in a Box**. Here's how we got here:
 1. [Safe SPACE #1 - Agents in a Box](https://medium.com/@the.gigi/safe-space-1-agents-in-a-box-1ab28d1a68cc)
 2. [Safe SPACE #2 - Your First Sandbox](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa2127583c2)
 3. [Safe SPACE #3 - Building Custom Templates](https://medium.com/@the.gigi/safe-space-3-building-custom-templates-0234641737fe)
-4. [Safe SPACE #4 - Linux Primer](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-04-linux-primer/)
+4. [Safe SPACE #4 - Linux Primer Part 1: Core Concepts](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-04-linux-primer/)
 5. Safe SPACE #5 - Linux Primer Part 2: Containers and MicroVMs (you're here)
 
 This is the second half of the Linux primer. If terms like namespace, cgroup, block device or mount point don't ring a bell, start with [Part #4](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-04-linux-primer/). Here's what we'll cover today:

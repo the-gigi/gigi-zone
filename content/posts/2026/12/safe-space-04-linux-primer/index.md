@@ -1,5 +1,5 @@
 +++
-title = 'Safe SPACE #4 - Linux Primer'
+title = 'Safe SPACE #4 - Linux Primer Part 1: Core Concepts'
 date = 2026-12-20T11:45:00-08:00
 categories = ["Linux", "AIAgent", "Kubernetes", "Security", "OpenSource", "Firecracker"]
 +++
@@ -17,7 +17,7 @@ This is Part #4 of **Safe SPACE: Agents in a Box**. Here's how we got here:
 1. [Safe SPACE #1 - Agents in a Box](https://medium.com/@the.gigi/safe-space-1-agents-in-a-box-1ab28d1a68cc)
 2. [Safe SPACE #2 - Your First Sandbox](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa2127583c2)
 3. [Safe SPACE #3 - Building Custom Templates](https://medium.com/@the.gigi/safe-space-3-building-custom-templates-0234641737fe)
-4. Safe SPACE #4 - Linux Primer (you're here)
+4. Safe SPACE #4 - Linux Primer Part 1: Core Concepts (you're here)
 
 So, Linux is an operating system as Linus says. If you need a refresher on what an operating system is, you can always ask your favorite AI. To be more precise, Linux is a family of open-source Unix-like operating systems based on the Linux kernel. The **kernel** is the core of the operating system. It manages the CPU, memory, storage and network and decides who gets to use them. Everything else, including your shell and your own programs, runs in **user space**. Programs in user space can't touch the hardware directly. They have to ask the kernel by making a **system call**. A **distribution**, such as Debian or Ubuntu, packages the kernel together with a user space full of useful programs.
 
