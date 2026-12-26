@@ -1,10 +1,10 @@
 +++
-title = 'Safe SPACE #5 - From Containers to MicroVMs'
+title = 'Safe SPACE #5 - Linux Primer Part 2: Containers and MicroVMs'
 date = 2026-12-25T15:45:00-08:00
 categories = ["Linux", "Firecracker", "AIAgent", "Kubernetes", "Security", "OpenSource"]
 +++
 
-In Part #4 we poked around a Linux machine 🐧 and learned about processes, file descriptors, filesystems, namespaces and cgroups. Now it's time to put them to work. SPACE (Sandboxed Platform for Agentic Code Execution) runs code written by AI agents inside Firecracker microVMs. How do you get from an ordinary Linux shell to one of those? One layer at a time 🪆. Today we'll step into a container 📦, go through a virtual machine and see what happens to a running program when its sandbox goes to sleep 💤.
+In Part #4 we poked around a Linux machine 🐧 and learned about processes, file descriptors, filesystems, namespaces and cgroups. Now it's time to put them to work. SPACE (Sandboxed Platform for Agentic Code Execution) runs code written by AI agents inside Firecracker microVMs. How do you get from an ordinary Linux shell to one of those? One layer at a time 🪆. Today we'll step into a container 📦, meet the virtual machine that keeps the agent's code contained and see what happens to a running program when its sandbox goes to sleep 💤.
 
 **"Any problem in computer science can be solved with another level of indirection."** ~ David Wheeler
 
@@ -18,21 +18,31 @@ This is Part #5 of **Safe SPACE: Agents in a Box**. Here's how we got here:
 2. [Safe SPACE #2 - Your First Sandbox](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa2127583c2)
 3. [Safe SPACE #3 - Building Custom Templates](https://medium.com/@the.gigi/safe-space-3-building-custom-templates-0234641737fe)
 4. [Safe SPACE #4 - Linux Primer](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-04-linux-primer/)
-5. Safe SPACE #5 - From Containers to MicroVMs (you're here)
+5. Safe SPACE #5 - Linux Primer Part 2: Containers and MicroVMs (you're here)
 
 This is the second half of the Linux primer. If terms like namespace, cgroup, block device or mount point don't ring a bell, start with [Part #4](https://the-gigi.github.io/gigi-zone/posts/2026/12/safe-space-04-linux-primer/). Here's what we'll cover today:
 
+- Kubernetes Inside Docker
 - Linux Namespaces on a KinD Worker
 - systemd Services and Targets
 - KVM and Firecracker
+- The OS Turducken, Lab vs. Production
 - Guest Kernel and Boot Target
 - How the Guest Boots
 - Guest Disks and Btrfs Copy-on-Write Snapshots
 - Pause, Suspend and Cold Boot
 
-## 🐳 Linux Namespaces on a KinD Worker 🐳
+## 🐳 Kubernetes Inside Docker 🐳
 
 I'm using the [SPACE-on-KinD lab from Part #1](https://medium.com/@the.gigi/safe-space-1-agents-in-a-box-1ab28d1a68cc) with a running `seed` sandbox like the one we created in [Part #2](https://medium.com/@the.gigi/safe-space-2-your-first-sandbox-8aa2127583c2). If you don't have the lab running, you can follow along with my output.
+
+Before we go in, let's be clear about what belongs to SPACE and what belongs to our lab. KinD stands for Kubernetes in Docker, and it means exactly that. A Kubernetes cluster is made of nodes, and a node is normally a machine. KinD fakes the machines. Each node in the cluster is actually a Docker container running on the Linux host. As far as Kubernetes is concerned, it's a node like any other. It runs pods, and the pods run their own containers from their own images. Yes, those are containers inside a container.
+
+![](images/kind-cluster.png)
+
+This is a great way to run a whole cluster on one machine, but it's strictly a development setup. **SPACE doesn't need KinD or Docker.** In production, a worker node is the Linux host itself. There's no Docker container in the middle. Whenever you see `docker exec` in this post, we're just getting into our make-believe machine. On a production worker you'd run the same command directly on the node.
+
+## 📦 Linux Namespaces on a KinD Worker 📦
 
 Start by opening an SSH session to the Linux host, just like last time:
 
@@ -40,7 +50,7 @@ Start by opening an SSH session to the Linux host, just like last time:
 ssh <space-host>
 ```
 
-Each KinD (Kubernetes in Docker) node is a Docker container. You'll use `docker exec` to run a few commands inside one of those containers. Which one? Look for the worker running Firecracker, the program that runs our sandbox's virtual machine. We'll get to know it better soon. In the loop below, `docker ps` lists the running containers and `awk` picks out the Firecracker process.
+You'll use `docker exec` to run a few commands inside one of the node containers. Which one? Look for the worker running Firecracker, the program that runs our sandbox's virtual machine. We'll get to know it better soon. In the loop below, `docker ps` lists the running containers and `awk` picks out the Firecracker process.
 
 ```console
 $ for node in $(docker ps --format '{{.Names}}' | grep '^space-local-worker'); do
@@ -80,11 +90,11 @@ pid:[4026533994]
 net:[4026533996]
 ```
 
-On the host we got `4026537871`, `4026537872` and `4026533241`. All three identifiers are different. The kernel release isn't. We know the worker shares the host kernel because of how KinD runs the node, not because the version strings match. In general, two different machines can run the same kernel version. In this case, Docker containers share the host kernel.
+On the host we got `4026537871`, `4026537872` and `4026533241`. All three identifiers are different. The kernel release isn't. We know the worker shares the host kernel because of how KinD runs the node, not because the version strings match. In general, two different machines can run the same kernel version. In this case, Docker containers share the host kernel. A production worker is its own machine, so it runs its own kernel.
 
 ![](images/namespaces.png)
 
-Now that we've found `systemd`, let's put it to work.
+The container is a KinD thing, but the namespaces aren't. Kubernetes uses them for every pod, in production too. Now that we've found `systemd`, let's put it to work.
 
 ## 🚦 systemd Services and Targets 🚦
 
@@ -146,15 +156,21 @@ But, KVM is only half the story. It takes care of the CPU and memory. Somebody s
 
 Firecracker is the OG. It's the VMM SPACE started with and the one we use in our lab, but it's not the only one. SPACE was designed from the get-go to support multiple VMMs and runtimes. For example, it can also run sandboxes with [Cloud Hypervisor](https://www.cloudhypervisor.org/), another open-source VMM that uses KVM. The same goes for the layer below, which SPACE calls the **substrate**. In our lab, SPACE runs its workers through Kubernetes, but it can also manage them directly. The Linux concepts are the same either way.
 
-Let's put it all together. What we have here is an **OS turducken**, 3 layers of Linux stuffed inside each other:
+How does Kubernetes fit in? Each running sandbox gets its own pod. But, instead of running your code in a regular container, SPACE's runtime launches a Firecracker microVM for that pod. SPACE's own services on the worker run in ordinary pods next to it.
+
+## 🦃 The OS Turducken, Lab vs. Production 🦃
+
+Let's put it all together. What we have in our lab is an **OS turducken**, 3 layers of Linux stuffed inside each other:
 
 1. **The Linux host** is the machine you SSH into. It has its own user space and the kernel with KVM. It runs Docker.
-2. **The KinD worker** is a Docker container on the host. It has its own user space, with `systemd` as PID 1, but no kernel of its own. It shares the host's kernel. It runs Firecracker.
+2. **The KinD worker** is a Docker container on the host that plays the role of a Kubernetes node. It has its own user space, with `systemd` as PID 1, but no kernel of its own. It shares the host's kernel. It runs Firecracker.
 3. **The guest** is a microVM created by Firecracker. It has its own user space and its own kernel. It runs your code.
 
 ![](images/os-turducken.png)
 
-So, that's 3 user spaces, but only 2 kernels. The boundary between the host and the worker is made of namespaces and cgroups, enforced by the kernel they share. The boundary between the worker and the guest is a virtual machine. That's the one that keeps the code in the sandbox away from the host's kernel.
+So, the lab has 3 user spaces, but only 2 kernels. The boundary between the host and the worker is made of namespaces and cgroups, enforced by the kernel they share. The boundary between the worker and the guest is a virtual machine.
+
+In production, the middle bird is gone. The Linux host and the Kubernetes node are the same machine, and Firecracker runs right there. That's 2 user spaces and 2 kernels. You don't lose any protection, because the KinD container was never there for security. The virtual machine is what keeps the code in the sandbox away from the host's kernel, and it's there in both cases.
 
 ## 🥾 Guest Kernel and Boot Target 🥾
 
@@ -307,8 +323,9 @@ Alright. You made it!
 ## 🏠 Take Home Points 🏠
 
 - A container brings its own user space and shares the host's kernel. A VM brings both.
-- Our lab is an OS turducken with 3 user spaces and 2 kernels. KVM and Firecracker give each sandbox its own kernel, and that's the boundary that protects the host.
-- `systemd` runs as PID 1 in both the worker and the guest. The default target tells it what to start.
+- The OS turducken, with a Docker container posing as a Kubernetes node, exists only in our KinD lab. In production, the worker node is the Linux host itself.
+- KVM and Firecracker give each sandbox its own kernel. That's the boundary that protects the host, in the lab and in production.
+- `systemd` runs as PID 1 in both our KinD worker and the guest. The default target tells it what to start.
 - Firecracker loads the guest kernel straight into memory. No firmware and no GRUB.
 - With btrfs, many sandboxes can share the blocks of one template. Only the blocks they change take up more space.
 - A disk snapshot saves your files. A VM snapshot saves your running processes and VM state too, so a suspended sandbox picks up exactly where it left off.

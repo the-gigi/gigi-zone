@@ -568,7 +568,7 @@ That brings us full circle. Namespaces control what a process can see and cgroup
 
 ## ⏭️ What's Next ⏭️
 
-- **#5:** We'll step into a container, meet `systemd`, KVM and Firecracker and end up inside a running sandbox.
+- **#5:** Part 2 of the Linux primer. We'll step into a container, meet `systemd`, KVM and Firecracker and end up inside a running sandbox.
 - **#6:** We'll build a template from an OCI image and connect the dots between the guest kernel, the runtime and startup services.
 - **#7–8:** We'll explore a worker node and then pick apart one running sandbox.
 - **#9–12:** We'll meet the control plane and see how SPACE tracks state, picks workers and keeps sandboxes ready.

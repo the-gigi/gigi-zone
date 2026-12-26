@@ -26,7 +26,7 @@ Keep this distinction to the introduction. Don't announce future releases, imply
 
 ## Revised series handoff
 
-The primer was split in 2 before publishing on Medium. #4 (`safe-space-04-linux-primer`) covers the core Linux concepts. #5 (`safe-space-05-from-containers-to-microvms`) covers the KinD worker, systemd, KVM and Firecracker, guest boot, disks and snapshots. The numbers in the outline above predate the split.
+The primer was split in 2 before publishing on Medium. #4 (`safe-space-04-linux-primer`) covers the core Linux concepts. #5 (`safe-space-05-from-containers-to-microvms`) is titled Linux Primer Part 2: Containers and MicroVMs and covers the KinD worker, systemd, KVM and Firecracker, guest boot, disks and snapshots. KinD and the OS turducken are lab-only. In production, the worker node is the Linux host itself, with no Docker container in the middle. The numbers in the outline above predate the split.
 
 - #6: Templates, Runtimes and OCI Images. Return to the execution contract teased in #3 and build from an OCI image.
 - #7–8: Worker node internals, then a running sandbox. Apply the shared-versus-private distinction to real observations.
