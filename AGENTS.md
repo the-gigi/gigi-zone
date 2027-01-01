@@ -106,6 +106,7 @@ If you enjoyed this post, check out my book on running Kubernetes at scale:
 - Every post must have `images/hero.png` referenced right after `<!--more-->`. Mandatory for all series (CCDD, KUDD, Safe SPACE, PEP Talk, standalone).
 - Keep headings short; emoji-wrapped headers are a house style.
 - Never use markdown tables. They don't render properly on Medium. Use prose, lists, or side-by-side code blocks instead.
+- Prefer `echo '...' > file` over `cat > file <<'EOF'` heredocs in shell snippets whenever the content doesn't contain single quotes.
 
 ### Content Cadence Patterns
 - Long-form deep dives are common (1.5k+ words).
