@@ -171,7 +171,7 @@ creating sbx_01a2c944-6f19-7082-a9b8-3ecf36cbc479...
 sbx_01a2c944-6f19-7082-a9b8-3ecf36cbc479
 ```
 
-Did we get our image? As you recall (even if you don't recall) `seed` is Ubuntu. Let's see who's home.
+Did we get our image? As you recall `seed` is based on Ubuntu. Let's see which guest OS our sandbox is running:
 
 ```console
 $ scripts/sbx sh oci1 'grep ^PRETTY_NAME= /etc/os-release'
@@ -219,9 +219,9 @@ nothing
 
 As you can see nobody ran the image's command. So, we just have a Debian sandbox with Python installed sitting there and doing nothing. That's not very useful. Let's fix that next.
 
-A few words about private images. The builder can pull public images out of the box. Private ones are limited to Amazon ECR repositories that whoever operates your SPACE cluster [explicitly allowed](https://space.docs.perplexity.ai/guide/configuration.html).
+First, a few words about private images. The builder can pull public images out of the box. Private ones are limited to Amazon ECR repositories that whoever operates your SPACE cluster [explicitly allowed](https://space.docs.perplexity.ai/guide/configuration.html).
 
-## 🚀 Start Your Server at Boot with `set_runtime` 🚀
+## 🚀 Start Your Server at Boot with `set_runtime()` 🚀
 
 You could create the sandbox and then make another API call to start your server. It works, but every caller has to remember to do it, and the server isn't there until somebody does. It's better if the sandbox shows up with the server already running.
 
