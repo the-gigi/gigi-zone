@@ -1,6 +1,6 @@
 +++
 title = 'Safe SPACE #6 - Templates, Runtimes and OCI Images'
-date = 2026-12-30T15:30:00-08:00
+date = 2027-01-01T16:50:00-08:00
 categories = ["AIAgent", "Firecracker", "Kubernetes", "Security", "OpenSource", "KinD"]
 +++
 
